@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Govt. Higher Secondary School Kuncchithanny — Academic &amp; Attendance Portal</title>
+  <title>Govt. Higher Secondary School Kuncchithanny — Academic & Attendance Portal</title>
   <link rel="manifest" href="manifest.json">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +17,18 @@
     body { font-family: 'Inter', sans-serif; }
     .fade-in { animation: fadeIn 0.25s ease-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bannerSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .banner-track {
+      display: flex;
+      width: max-content;
+      animation: bannerSlide 26s linear infinite;
+    }
+    .banner-track:hover {
+      animation-play-state: paused;
+    }
     ::-webkit-scrollbar { height: 6px; width: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
@@ -28,15 +40,11 @@
   <header class="bg-teal-800 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/25">
-          <svg class="w-6 h-6 text-teal-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-          </svg>
-        </div>
+        <img src="./logo.jpg" alt="GHSS Kuncchithanny Logo"
+          class="w-10 h-10 rounded-xl bg-white object-contain p-1 shrink-0 border border-white/25" />
         <div>
-          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Govt. Higher Secondary School Kuncchithanny — Academic &amp; Attendance Portal</h1>
-          <p class="text-xs text-teal-200 font-medium">Kerala DHSE Higher Secondary (+1 &amp; +2 Science Batches)</p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Govt. Higher Secondary School Kuncchithanny — Academic & Attendance Portal</h1>
+          <p class="text-xs text-teal-200 font-medium">Kerala DHSE Higher Secondary (+1 & +2 Science Batches)</p>
         </div>
       </div>
 
@@ -109,6 +117,24 @@
 
   <!-- Main Content -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Top Running School Image Strip -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="banner-track">
+        <div class="flex items-center shrink-0">
+          <img src="./schoolimage.png" alt="GHSS Kuncchithanny Campus"
+            class="h-36 sm:h-48 w-[340px] sm:w-[520px] object-cover shrink-0" />
+          <img src="./schoolimage.png" alt="GHSS Kuncchithanny View"
+            class="h-36 sm:h-48 w-[340px] sm:w-[520px] object-cover shrink-0" />
+        </div>
+        <div class="flex items-center shrink-0" aria-hidden="true">
+          <img src="./schoolimage.png" alt=""
+            class="h-36 sm:h-48 w-[340px] sm:w-[520px] object-cover shrink-0" />
+          <img src="./schoolimage.png" alt=""
+            class="h-36 sm:h-48 w-[340px] sm:w-[520px] object-cover shrink-0" />
+        </div>
+      </div>
+    </div>
 
     <!-- Role Info Banner -->
     <div id="roleBanner" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -255,7 +281,7 @@
       <section id="panel-tests" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Unit &amp; Class Tests</h3>
+            <h3 class="text-base font-bold text-slate-900">Unit & Class Tests</h3>
             <p class="text-xs text-slate-500 mt-0.5">Separate from main exams.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
@@ -400,7 +426,7 @@
           <h3 id="rolePinTitle" class="text-base font-bold">Role PIN Login</h3>
           <p id="rolePinSubtitle" class="text-xs text-teal-200">Enter PIN to open this page</p>
         </div>
-        <button onclick="cancelRolePinModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+        <button onclick="cancelRolePinModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">×</button>
       </div>
       <form onsubmit="handleStaffLogin(event)" class="p-5 space-y-4">
         <p class="text-xs text-slate-500">Enter the PIN for the selected Staff role to continue.</p>
@@ -426,7 +452,7 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
       <div class="bg-indigo-700 text-white px-5 py-4 flex items-center justify-between">
         <h3 class="text-base font-bold">Create Unit / Class Test</h3>
-        <button onclick="closeCreateTestModal()" class="text-indigo-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+        <button onclick="closeCreateTestModal()" class="text-indigo-200 hover:text-white cursor-pointer text-xl leading-none">×</button>
       </div>
       <form onsubmit="handleCreateTest(event)" class="p-5 space-y-4">
         <input type="text" id="newTestName" required placeholder="Test Name (e.g., Unit 1 Test)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
@@ -456,7 +482,7 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
       <div class="bg-teal-800 text-white px-5 py-4 flex items-center justify-between">
         <h3 class="text-base font-bold">Add New Student</h3>
-        <button onclick="closeAddStudentModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+        <button onclick="closeAddStudentModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">×</button>
       </div>
       <form onsubmit="handleAddStudent(event)" class="p-5 space-y-3">
         <div class="grid grid-cols-2 gap-3">
@@ -619,7 +645,7 @@
 
     function verifyRolePin(e) {
       e.preventDefault();
-      const pin = document.getElementById('rolePinInput').value.trim();
+      const pin = document.getElementById('staffPinInput').value.trim();
       if (pendingRole && pin === ROLE_PINS[pendingRole]) {
         if (document.getElementById('rememberDevicePin')?.checked) rememberRoleUnlock(pendingRole);
         const role = pendingRole;
