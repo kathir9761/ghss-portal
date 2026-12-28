@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Govt. Higher Secondary School Kuncchithanny — Academic &amp; Attendance Portal</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Exam Comparison Visuals -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { height: 6px; width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header / Navigation -->
+  <header class="bg-teal-800 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 border border-white/25">
+          <svg class="w-6 h-6 text-teal-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">Govt. Higher Secondary School Kuncchithanny — Academic &amp; Attendance Portal</h1>
+          <p class="text-xs text-teal-200 font-medium">Kerala DHSE Higher Secondary (+1 &amp; +2 Science Batches)</p>
+        </div>
+      </div>
+
+      <!-- Active Role Switcher & Badge -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="roleSwitcherWrap" class="flex items-center gap-2">
+          <label for="roleSelect" class="text-xs text-teal-200 font-medium hidden sm:inline">Switch Role:</label>
+          <select id="roleSelect" onchange="switchRole(this.value)"
+            class="bg-teal-900/80 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg border border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-300 cursor-pointer">
+            <option value="parent">Parent (Result Report Only)</option>
+            <option value="admin">Admin (Principal / IT Coord)</option>
+            <optgroup label="Class Teachers">
+              <option value="ct_11-A">Class Teacher — 11-A</option>
+              <option value="ct_11-B">Class Teacher — 11-B</option>
+              <option value="ct_12-A">Class Teacher — 12-A</option>
+              <option value="ct_12-B">Class Teacher — 12-B</option>
+            </optgroup>
+            <optgroup label="Subject Teachers — 11-A">
+              <option value="st_11-A_Malayalam">11-A — Malayalam Teacher</option>
+              <option value="st_11-A_Hindi">11-A — Hindi Teacher</option>
+              <option value="st_11-A_Chemistry">11-A — Chemistry Teacher</option>
+              <option value="st_11-A_Botany">11-A — Botany Teacher</option>
+              <option value="st_11-A_Zoology">11-A — Zoology Teacher</option>
+              <option value="st_11-A_Mathematics">11-A — Mathematics Teacher</option>
+            </optgroup>
+            <optgroup label="Subject Teachers — 11-B">
+              <option value="st_11-B_Malayalam">11-B — Malayalam Teacher</option>
+              <option value="st_11-B_Hindi">11-B — Hindi Teacher</option>
+              <option value="st_11-B_Chemistry">11-B — Chemistry Teacher</option>
+              <option value="st_11-B_Botany">11-B — Botany Teacher</option>
+              <option value="st_11-B_Zoology">11-B — Zoology Teacher</option>
+              <option value="st_11-B_Mathematics">11-B — Mathematics Teacher</option>
+            </optgroup>
+            <optgroup label="Subject Teachers — 12-A">
+              <option value="st_12-A_Malayalam">12-A — Malayalam Teacher</option>
+              <option value="st_12-A_Hindi">12-A — Hindi Teacher</option>
+              <option value="st_12-A_Chemistry">12-A — Chemistry Teacher</option>
+              <option value="st_12-A_Botany">12-A — Botany Teacher</option>
+              <option value="st_12-A_Zoology">12-A — Zoology Teacher</option>
+              <option value="st_12-A_Mathematics">12-A — Mathematics Teacher</option>
+            </optgroup>
+            <optgroup label="Subject Teachers — 12-B">
+              <option value="st_12-B_Malayalam">12-B — Malayalam Teacher</option>
+              <option value="st_12-B_Hindi">12-B — Hindi Teacher</option>
+              <option value="st_12-B_Chemistry">12-B — Chemistry Teacher</option>
+              <option value="st_12-B_Botany">12-B — Botany Teacher</option>
+              <option value="st_12-B_Zoology">12-B — Zoology Teacher</option>
+              <option value="st_12-B_Mathematics">12-B — Mathematics Teacher</option>
+            </optgroup>
+          </select>
+        </div>
+        <button id="lockStaffBtn" onclick="lockToParent()"
+          class="hidden items-center gap-1.5 bg-teal-900/90 hover:bg-teal-950 text-teal-100 text-xs font-semibold px-3 py-2 rounded-lg border border-teal-600 transition cursor-pointer">
+          Lock Staff
+        </button>
+        <span id="roleBadge" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1.5 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+          Parent View-Only
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-teal-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-teal-700 fade-in">
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMsg">Saved successfully!</span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Role Info Banner -->
+    <div id="roleBanner" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <h2 id="roleBannerTitle" class="text-sm sm:text-base font-bold text-slate-900">Parent Portal — Result Report Only</h2>
+          <p id="roleBannerDesc" class="text-xs sm:text-sm text-slate-500">Enter your child's Roll No to view attendance, date-wise status, and exam marks.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="addStudentBtn" onclick="openAddStudentModal()"
+          class="hidden items-center gap-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          + Add Student
+        </button>
+        <button id="resetDataBtn" onclick="resetDemoData()"
+          class="hidden items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+          Reset Data
+        </button>
+      </div>
+    </div>
+
+    <!-- STAFF VIEW -->
+    <div id="staffView" class="hidden space-y-6">
+      <div class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 w-fit">
+        <button onclick="switchTab('attendance')" id="tab-attendance"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-teal-700 text-white shadow-sm">
+          Daily Attendance
+        </button>
+        <button onclick="switchTab('marks')" id="tab-marks"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          Exam Marks Entry
+        </button>
+        <button onclick="switchTab('tests')" id="tab-tests"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          Unit / Class Tests
+        </button>
+        <button onclick="switchTab('students')" id="tab-students"
+          class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+          Students Directory
+        </button>
+      </div>
+
+      <!-- TAB 1: DAILY ATTENDANCE -->
+      <section id="panel-attendance" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              Daily Attendance Register
+              <span id="attendanceLockTag" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Read-Only</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Toggle Present/Absent for each student.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Class / Section</label>
+              <select id="attClassSelect" onchange="renderAttendanceTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2">
+                <option value="11-A">11-A (Science)</option>
+                <option value="11-B">11-B (Science)</option>
+                <option value="12-A">12-A (Science)</option>
+                <option value="12-B">12-B (Science)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Date</label>
+              <input type="date" id="attDateInput" onchange="renderAttendanceTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2" />
+            </div>
+            <div class="self-end">
+              <button id="saveAttBtn" onclick="saveAttendance()"
+                class="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                Save Attendance
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Roll No</th>
+                <th class="py-3 px-4">Student</th>
+                <th class="py-3 px-4">Status (Selected Date)</th>
+                <th class="py-3 px-4">Annual Attendance</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: EXAM MARKS ENTRY -->
+      <section id="panel-marks" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              Exam Marks Entry (Kerala DHSE Pattern)
+              <span id="marksRoleHint" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">All Subjects Editable</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Set Total / Out of Mark per subject and enter student scores.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Class / Section</label>
+              <select id="marksClassSelect" onchange="renderMarksTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2">
+                <option value="11-A">11-A (Science)</option>
+                <option value="11-B">11-B (Science)</option>
+                <option value="12-A">12-A (Science)</option>
+                <option value="12-B">12-B (Science)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Exam</label>
+              <select id="marksExamSelect" onchange="renderMarksTable()"
+                class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2">
+                <option value="Onam">Onam Exam</option>
+                <option value="Christmas">Christmas Exam</option>
+                <option value="Annual">Annual / Model Exam</option>
+              </select>
+            </div>
+            <div class="self-end">
+              <button onclick="saveMarks()"
+                class="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                Save Marks
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead id="marksTableHead"></thead>
+            <tbody id="marksTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: UNIT / CLASS TESTS -->
+      <section id="panel-tests" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Unit &amp; Class Tests</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Separate from main exams.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="testClassSelect" onchange="renderUnitTestsTab()"
+              class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2">
+              <option value="11-A">11-A</option>
+              <option value="11-B">11-B</option>
+              <option value="12-A">12-A</option>
+              <option value="12-B">12-B</option>
+            </select>
+            <select id="testSelect" onchange="renderUnitTestMarks()"
+              class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 min-w-[180px]"></select>
+            <button id="createTestBtn" onclick="openCreateTestModal()"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl cursor-pointer">+ Create Test</button>
+            <button id="saveTestMarksBtn" onclick="saveUnitTestMarks()"
+              class="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer">Save Marks</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Roll No</th>
+                <th class="py-3 px-4">Student Name</th>
+                <th class="py-3 px-4 text-center">Marks Obtained</th>
+                <th class="py-3 px-4 text-center">Max Marks</th>
+                <th class="py-3 px-4 text-center">%</th>
+              </tr>
+            </thead>
+            <tbody id="testMarksBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: STUDENTS DIRECTORY -->
+      <section id="panel-students" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden fade-in">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">Students Directory</h3>
+          <select id="dirClassSelect" onchange="renderDirectory()"
+            class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2">
+            <option value="ALL">All Sections</option>
+            <option value="11-A">11-A</option>
+            <option value="11-B">11-B</option>
+            <option value="12-A">12-A</option>
+            <option value="12-B">12-B</option>
+          </select>
+        </div>
+        <div id="studentsGrid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </div>
+
+    <!-- PARENT VIEW (Open without PIN) -->
+    <div id="parentView" class="space-y-6 fade-in">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Parent Portal — Check Your Child's Progress</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Enter Roll No (e.g., 11A01, 11B01, 12A01, 12B01).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="parentRollInput" placeholder="Enter Roll No..."
+            onkeydown="if(event.key==='Enter') searchParentRoll()"
+            class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2.5 w-44 uppercase" />
+          <button onclick="searchParentRoll()"
+            class="bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer">View Report</button>
+          <button onclick="loadSampleParentReport('11A01')"
+            class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl cursor-pointer">Sample (11A01)</button>
+        </div>
+      </div>
+
+      <div id="parentEmptyState" class="bg-white rounded-2xl p-8 text-center shadow-sm border border-slate-200">
+        <h4 class="text-sm sm:text-base font-bold text-slate-900">Enter Student Roll No to View Report</h4>
+        <p class="text-xs text-slate-500 mt-1">Try 11A01, 12A01, or 12B01.</p>
+      </div>
+
+      <div id="parentDashboardContent" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center">
+          <div id="pStudentPhoto" class="w-20 h-20 rounded-2xl bg-teal-100 text-teal-800 font-extrabold text-2xl flex items-center justify-center mx-auto mb-3">AN</div>
+          <p id="pStudentClass" class="text-[11px] font-bold uppercase text-slate-400">11-A</p>
+          <h4 id="pStudentName" class="text-lg font-extrabold text-slate-900">Arjun Nair</h4>
+          <p id="pStudentRoll" class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full inline-block mt-1">Roll No: 11A01</p>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 text-left space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Today's Status</span>
+              <span id="pTodayStatus" class="font-bold text-emerald-700">Present</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Annual Attendance</span>
+              <span id="pAttPercentBadge" class="font-extrabold text-emerald-700">90%</span>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-100 text-left">
+            <label for="pCheckDateInput" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Check Attendance by Date</label>
+            <input type="date" id="pCheckDateInput" onchange="renderParentDateStatus()"
+              class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+            <div class="flex justify-between mt-2 text-xs bg-slate-50 rounded-xl px-3 py-2">
+              <span class="text-slate-500">Status</span>
+              <span id="pDateStatusResult" class="font-bold text-slate-600">-</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-slate-900">Exam Comparison Chart</h4>
+            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button onclick="setParentExamTab('Onam')" id="pExam-Onam" class="p-exam-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Onam</button>
+              <button onclick="setParentExamTab('Christmas')" id="pExam-Christmas" class="p-exam-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">Christmas</button>
+              <button onclick="setParentExamTab('Annual')" id="pExam-Annual" class="p-exam-btn px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white cursor-pointer">Annual</button>
+            </div>
+          </div>
+          <div class="h-64">
+            <canvas id="examComparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="parentMarksCard" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4">Subject</th>
+                <th class="py-3 px-4 text-center">Marks</th>
+                <th class="py-3 px-4 text-center">Max</th>
+                <th class="py-3 px-4 text-center">Grade</th>
+              </tr>
+            </thead>
+            <tbody id="parentMarksBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Per-Role PIN Modal (No PIN hints in UI) -->
+  <div id="rolePinModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden fade-in">
+      <div class="bg-teal-800 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="rolePinTitle" class="text-base font-bold">Role PIN Login</h3>
+          <p id="rolePinSubtitle" class="text-xs text-teal-200">Enter PIN to open this page</p>
+        </div>
+        <button onclick="cancelRolePinModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleStaffLogin(event)" class="p-5 space-y-4">
+        <p class="text-xs text-slate-500">Enter the PIN for the selected Staff role to continue.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Staff PIN</label>
+          <input type="password" id="staffPinInput" required placeholder="Enter PIN"
+            class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="rememberDevicePin" checked class="rounded border-slate-300 text-teal-700 focus:ring-teal-500" />
+          One-time login (do not ask PIN next time on this device)
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="cancelRolePinModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-xl cursor-pointer">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Unit Test Modal -->
+  <div id="createTestModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-indigo-700 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Create Unit / Class Test</h3>
+        <button onclick="closeCreateTestModal()" class="text-indigo-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleCreateTest(event)" class="p-5 space-y-4">
+        <input type="text" id="newTestName" required placeholder="Test Name (e.g., Unit 1 Test)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="newTestSection" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="11-A">11-A</option><option value="11-B">11-B</option><option value="12-A">12-A</option><option value="12-B">12-B</option>
+          </select>
+          <select id="newTestSubject" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="Malayalam">Malayalam</option><option value="Hindi">Hindi</option><option value="Chemistry">Chemistry</option>
+            <option value="Botany">Botany</option><option value="Zoology">Zoology</option><option value="Mathematics">Mathematics</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="number" id="newTestMaxMarks" min="5" max="100" value="25" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input type="date" id="newTestDate" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeCreateTestModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl cursor-pointer">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Student Modal -->
+  <div id="addStudentModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden fade-in">
+      <div class="bg-teal-800 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">Add New Student</h3>
+        <button onclick="closeAddStudentModal()" class="text-teal-200 hover:text-white cursor-pointer text-xl leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleAddStudent(event)" class="p-5 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="newRollNo" required placeholder="Roll No (e.g. 11A03)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase" />
+          <select id="newSection" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="11-A">11-A</option><option value="11-B">11-B</option><option value="12-A">12-A</option><option value="12-B">12-B</option>
+          </select>
+        </div>
+        <input type="text" id="newName" required placeholder="Full Name" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="newLang" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <option value="Malayalam">Malayalam</option><option value="Hindi">Hindi</option><option value="Sanskrit">Sanskrit</option>
+          </select>
+          <input type="tel" id="newPhone" required placeholder="+91 98470 XXXXX" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-teal-700 rounded-xl cursor-pointer">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ghss_idukki_portal_v2';
+    const SESSION_KEY = 'ghss_unlocked_roles_v1';
+    const SUBJECTS = ['Malayalam', 'Hindi', 'Chemistry', 'Botany', 'Zoology', 'Mathematics'];
+    const TODAY = new Date().toISOString().split('T')[0];
+
+    // Separate default PINs per role (no PIN hints shown in UI)
+    const ROLE_PINS = {
+      admin: '9001',
+      'ct_11-A': '1101', 'ct_11-B': '1102', 'ct_12-A': '1201', 'ct_12-B': '1202',
+      'st_11-A_Malayalam': '2111', 'st_11-A_Hindi': '2112', 'st_11-A_Chemistry': '2113',
+      'st_11-A_Botany': '2114', 'st_11-A_Zoology': '2115', 'st_11-A_Mathematics': '2116',
+      'st_11-B_Malayalam': '2121', 'st_11-B_Hindi': '2122', 'st_11-B_Chemistry': '2123',
+      'st_11-B_Botany': '2124', 'st_11-B_Zoology': '2125', 'st_11-B_Mathematics': '2126',
+      'st_12-A_Malayalam': '2211', 'st_12-A_Hindi': '2212', 'st_12-A_Chemistry': '2213',
+      'st_12-A_Botany': '2214', 'st_12-A_Zoology': '2215', 'st_12-A_Mathematics': '2216',
+      'st_12-B_Malayalam': '2221', 'st_12-B_Hindi': '2222', 'st_12-B_Chemistry': '2223',
+      'st_12-B_Botany': '2224', 'st_12-B_Zoology': '2225', 'st_12-B_Mathematics': '2226'
+    };
+
+    function getDefaultData() {
+      return {
+        students: [
+          { id: 's1', rollNo: '11A01', name: 'Arjun Nair', section: '11-A', secondLang: 'Malayalam', phone: '+91 98470 11223', baseWorkingDays: 120, basePresentDays: 108, dailyAttendance: { [TODAY]: 'Present' }, marks: { Onam: { Malayalam: 82, Hindi: 80, Chemistry: 79, Botany: 86, Zoology: 84, Mathematics: 84 }, Christmas: { Malayalam: 85, Hindi: 83, Chemistry: 83, Botany: 89, Zoology: 87, Mathematics: 88 }, Annual: { Malayalam: 88, Hindi: 86, Chemistry: 85, Botany: 92, Zoology: 90, Mathematics: 91 } } },
+          { id: 's2', rollNo: '11A02', name: 'Fathima Rasheed', section: '11-A', secondLang: 'Malayalam', phone: '+91 94471 44556', baseWorkingDays: 120, basePresentDays: 84, dailyAttendance: { [TODAY]: 'Absent' }, marks: { Onam: { Malayalam: 79, Hindi: 76, Chemistry: 72, Botany: 82, Zoology: 80, Mathematics: 68 }, Christmas: { Malayalam: 82, Hindi: 80, Chemistry: 77, Botany: 85, Zoology: 83, Mathematics: 73 }, Annual: { Malayalam: 85, Hindi: 83, Chemistry: 81, Botany: 88, Zoology: 86, Mathematics: 76 } } },
+          { id: 's3', rollNo: '12A01', name: 'Devika Mohan', section: '12-A', secondLang: 'Malayalam', phone: '+91 97450 22334', baseWorkingDays: 130, basePresentDays: 124, dailyAttendance: { [TODAY]: 'Present' }, marks: { Onam: { Malayalam: 90, Hindi: 88, Chemistry: 91, Botany: 94, Zoology: 92, Mathematics: 89 }, Christmas: { Malayalam: 92, Hindi: 90, Chemistry: 92, Botany: 95, Zoology: 94, Mathematics: 92 }, Annual: { Malayalam: 94, Hindi: 92, Chemistry: 95, Botany: 97, Zoology: 96, Mathematics: 95 } } },
+          { id: 's4', rollNo: '12B01', name: 'Amal Jose', section: '12-B', secondLang: 'Malayalam', phone: '+91 94460 55667', baseWorkingDays: 130, basePresentDays: 118, dailyAttendance: { [TODAY]: 'Present' }, marks: { Onam: { Malayalam: 80, Hindi: 77, Chemistry: 78, Botany: 82, Zoology: 84, Mathematics: 86 }, Christmas: { Malayalam: 83, Hindi: 80, Chemistry: 81, Botany: 85, Zoology: 87, Mathematics: 88 }, Annual: { Malayalam: 86, Hindi: 84, Chemistry: 85, Botany: 88, Zoology: 90, Mathematics: 91 } } }
+        ],
+        unitTests: [],
+        examMaxMarks: {
+          Onam: { Malayalam: 100, Hindi: 100, Chemistry: 100, Botany: 100, Zoology: 100, Mathematics: 100 },
+          Christmas: { Malayalam: 100, Hindi: 100, Chemistry: 100, Botany: 100, Zoology: 100, Mathematics: 100 },
+          Annual: { Malayalam: 100, Hindi: 100, Chemistry: 100, Botany: 100, Zoology: 100, Mathematics: 100 }
+        }
+      };
+    }
+
+    let appData = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+      } catch {
+        return getDefaultData();
+      }
+    })();
+    let currentRole = 'parent';
+    let activeTab = 'attendance';
+    let parentSelectedId = null;
+    let parentExamTab = 'Annual';
+    let examChart = null;
+    let pendingRole = null;
+    let pendingRoleSwitch = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toastMsg');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2500);
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('Could not save data locally.');
+      }
+    }
+
+    function resetDemoData() {
+      appData = getDefaultData();
+      saveData();
+      renderAll();
+      showToast('Demo data reset.');
+    }
+
+    function getUnlockedRoles() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SESSION_KEY));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function isRoleUnlocked(role) {
+      return getUnlockedRoles().includes(role);
+    }
+
+    function rememberRoleUnlock(role) {
+      const list = getUnlockedRoles();
+      if (!list.includes(role)) {
+        list.push(role);
+        localStorage.setItem(SESSION_KEY, JSON.stringify(list));
+      }
+    }
+
+    function forgetRoleUnlock(role) {
+      const list = getUnlockedRoles().filter(r => r !== role);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(list));
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['attendance', 'marks', 'tests', 'students'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-teal-700 text-white shadow-sm'
+            : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function loadData() {
+      try {
+        appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultData();
+      } catch {
+        appData = getDefaultData();
+      }
+    }
+
+    function cancelRolePinModal() {
+      pendingRole = null;
+      pendingRoleSwitch = null;
+      document.getElementById('roleSelect').value = currentRole;
+      const m = document.getElementById('rolePinModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function verifyRolePin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('rolePinInput').value.trim();
+      if (pendingRole && pin === ROLE_PINS[pendingRole]) {
+        if (document.getElementById('rememberDevicePin')?.checked) rememberRoleUnlock(pendingRole);
+        const role = pendingRole;
+        pendingRole = null;
+        const m = document.getElementById('rolePinModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        applyRole(role);
+        showToast('Unlocked.');
+      } else {
+        showToast('Incorrect PIN.');
+      }
+    }
+
+    function lockToParent() {
+      if (currentRole && currentRole !== 'parent') {
+        forgetRoleUnlock(currentRole);
+      }
+      document.getElementById('roleSelect').value = 'parent';
+      applyRole('parent');
+      showToast('Locked to Parent View.');
+    }
+
+    function getRoleInfo(role = currentRole) {
+      if (role === 'admin') return { type: 'admin', section: null, subject: null, label: 'Admin' };
+      if (role === 'parent') return { type: 'parent', section: null, subject: null, label: 'Parent View-Only' };
+      if (role.startsWith('ct_')) return { type: 'class_teacher', section: role.slice(3), subject: null, label: `${role.slice(3)} Class Teacher` };
+      if (role.startsWith('st_')) {
+        const [, section, subject] = role.split('_');
+        return { type: 'subject_teacher', section, subject, label: `${section} ${subject}` };
+      }
+      return { type: 'parent', section: null, subject: null, label: 'Parent View-Only' };
+    }
+
+    // --- ROLE SWITCHING ---
+    function applyRole(role) {
+      currentRole = role;
+      const info = getRoleInfo(role);
+      const isStaff = role !== 'parent';
+      document.getElementById('staffView').classList.toggle('hidden', !isStaff);
+      document.getElementById('parentView').classList.toggle('hidden', isStaff);
+      document.getElementById('lockStaffBtn').classList.toggle('hidden', !isStaff);
+      document.getElementById('lockStaffBtn').classList.toggle('flex', isStaff);
+      document.getElementById('addStudentBtn').classList.toggle('hidden', !(info.type === 'admin' || info.type === 'class_teacher'));
+      document.getElementById('addStudentBtn').classList.toggle('flex', info.type === 'admin' || info.type === 'class_teacher');
+      document.getElementById('resetDataBtn').classList.toggle('hidden', info.type !== 'admin');
+      document.getElementById('resetDataBtn').classList.toggle('flex', info.type === 'admin');
+      document.getElementById('roleBadge').textContent = info.label;
+      document.getElementById('roleBannerTitle').textContent = isStaff ? `${info.label} Portal` : 'Parent Portal — Result Report Only';
+      document.getElementById('roleBannerDesc').textContent = isStaff
+        ? 'Manage attendance, exam marks, unit tests, and students according to your role.'
+        : "Enter your child's Roll No to view attendance, date-wise status, and exam marks.";
+      renderAll();
+    }
+
+    function switchRole(role) {
+      if (role === 'parent') {
+        pendingRoleSwitch = null;
+        applyRole('parent');
+        return;
+      }
+      if (isRoleUnlocked(role)) {
+        applyRole(role);
+        showToast('Auto-logged in for this device.');
+        return;
+      }
+      if (ROLE_PINS[role]) {
+        pendingRoleSwitch = role;
+        const info = getRoleInfo(role);
+        document.getElementById('rolePinTitle').textContent = `${info.label} PIN Login`;
+        document.getElementById('rolePinSubtitle').textContent = 'Enter PIN to open this page';
+        document.getElementById('staffPinInput').value = '';
+        const cb = document.getElementById('rememberDevicePin');
+        if (cb) cb.checked = true;
+        const modal = document.getElementById('rolePinModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+      applyRole(role);
+    }
+
+    function closeStaffLoginModal() {
+      cancelRolePinModal();
+    }
+
+    function handleStaffLogin(e) {
+      e.preventDefault();
+      const targetRole = pendingRoleSwitch || pendingRole || 'admin';
+      const pin = document.getElementById('staffPinInput').value.trim();
+      if (pin === ROLE_PINS[targetRole]) {
+        if (document.getElementById('rememberDevicePin')?.checked) {
+          rememberRoleUnlock(targetRole);
+        }
+        pendingRoleSwitch = null;
+        pendingRole = null;
+        const modal = document.getElementById('rolePinModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        applyRole(targetRole);
+        showToast('Staff access unlocked.');
+      } else {
+        showToast('Incorrect PIN for this role. Please try again.');
+      }
+    }
+
+    function calcAttendance(s) {
+      const dates = Object.keys(s.dailyAttendance || {});
+      let present = s.basePresentDays, total = s.baseWorkingDays;
+      dates.forEach(d => {
+        if (d !== TODAY) { total++; if (s.dailyAttendance[d] === 'Present') present++; }
+        else if (s.dailyAttendance[TODAY] === 'Absent') present = Math.max(0, present - 1);
+      });
+      return { pct: total > 0 ? Math.round((present / total) * 100) : 0 };
+    }
+
+    function renderAttendanceTable() {
+      const info = getRoleInfo();
+      const sec = document.getElementById('attClassSelect').value;
+      const date = document.getElementById('attDateInput').value || TODAY;
+      const isReadOnly = info.type === 'subject_teacher' || (info.type === 'class_teacher' && sec !== info.section);
+      document.getElementById('saveAttBtn').disabled = isReadOnly;
+      document.getElementById('attendanceLockTag').classList.toggle('hidden', !isReadOnly);
+
+      const students = appData.students.filter(s => s.section === sec);
+      document.getElementById('attendanceTableBody').innerHTML = students.map(s => {
+        const status = (s.dailyAttendance && s.dailyAttendance[date]) || 'Present';
+        const att = calcAttendance(s);
+        return `<tr>
+          <td class="py-3 px-4 font-bold">${s.rollNo}</td>
+          <td class="py-3 px-4 font-semibold">${s.name}</td>
+          <td class="py-3 px-4">
+            <button ${isReadOnly ? 'disabled' : ''} onclick="setAtt('${s.id}','${date}','Present')" class="px-3 py-1 rounded-lg text-xs font-bold ${status === 'Present' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">Present</button>
+            <button ${isReadOnly ? 'disabled' : ''} onclick="setAtt('${s.id}','${date}','Absent')" class="px-3 py-1 rounded-lg text-xs font-bold ${status === 'Absent' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-600'}">Absent</button>
+          </td>
+          <td class="py-3 px-4 font-bold">${att.pct}%</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function setAtt(id, date, status) {
+      const s = appData.students.find(x => x.id === id);
+      if (!s) return;
+      s.dailyAttendance = s.dailyAttendance || {};
+      s.dailyAttendance[date] = status;
+      renderAttendanceTable();
+    }
+    function saveAttendance() { saveData(); showToast('Attendance saved.'); }
+
+    function renderMarksTable() {
+      const info = getRoleInfo();
+      const sec = document.getElementById('marksClassSelect').value;
+      const exam = document.getElementById('marksExamSelect').value;
+      const examMax = (appData.examMaxMarks && appData.examMaxMarks[exam]) || {};
+      document.getElementById('marksTableHead').innerHTML = `<tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b">
+        <th class="py-3 px-4">Student</th>
+        ${SUBJECTS.map(subj => {
+          const locked = (info.type === 'subject_teacher' && (sec !== info.section || subj !== info.subject)) || (info.type === 'class_teacher' && sec !== info.section);
+          const maxVal = Number(examMax[subj] ?? 100);
+          return `<th class="py-2.5 px-3 text-center">${subj} ${locked ? '🔒' : ''}<div class="mt-1"><input type="number" min="1" max="200" value="${maxVal}" ${locked ? 'disabled' : ''} onchange="updateMax('${exam}','${subj}',this.value)" class="w-14 text-center border rounded px-1 py-0.5 text-xs" /></div></th>`;
+        }).join('')}
+      </tr>`;
+
+      const students = appData.students.filter(s => s.section === sec);
+      document.getElementById('marksTableBody').innerHTML = students.map(s => {
+        const em = (s.marks && s.marks[exam]) || {};
+        return `<tr>
+          <td class="py-2.5 px-4 font-semibold">${s.name} <span class="text-xs text-slate-400">(${s.rollNo})</span></td>
+          ${SUBJECTS.map(subj => {
+            const locked = (info.type === 'subject_teacher' && (sec !== info.section || subj !== info.subject)) || (info.type === 'class_teacher' && sec !== info.section);
+            const maxVal = Number(examMax[subj] ?? 100);
+            const val = Math.min(maxVal, Number(em[subj] ?? 0));
+            return `<td class="py-2.5 px-2 text-center"><input type="number" min="0" max="${maxVal}" value="${val}" ${locked ? 'disabled' : ''} onchange="updateMark('${s.id}','${exam}','${subj}',this.value)" class="w-16 text-center border rounded px-1 py-1 text-xs font-bold ${locked ? 'bg-slate-100 text-slate-400' : 'border-teal-300'}" /></td>`;
+          }).join('')}
+        </tr>`;
+      }).join('');
+    }
+
+    function updateMax(exam, subj, v) {
+      appData.examMaxMarks[exam][subj] = Math.max(1, Math.min(200, Number(v) || 100));
+      renderMarksTable();
+    }
+    function updateMark(id, exam, subj, v) {
+      const s = appData.students.find(x => x.id === id);
+      if (!s) return;
+      const maxVal = Number(appData.examMaxMarks[exam][subj] ?? 100);
+      s.marks[exam][subj] = Math.max(0, Math.min(maxVal, Number(v) || 0));
+    }
+    function saveMarks() { saveData(); showToast('Marks saved.'); }
+
+    function renderUnitTestsTab() {
+      const sec = document.getElementById('testClassSelect').value;
+      const tests = (appData.unitTests || []).filter(t => t.section === sec);
+      const sel = document.getElementById('testSelect');
+      sel.innerHTML = tests.length ? tests.map(t => `<option value="${t.id}">${t.name} (${t.subject})</option>`).join('') : '<option value="">No tests</option>';
+      renderUnitTestMarks();
+    }
+    function renderUnitTestMarks() {
+      const info = getRoleInfo();
+      const sec = document.getElementById('testClassSelect').value;
+      const test = (appData.unitTests || []).find(t => t.id === document.getElementById('testSelect').value);
+      const body = document.getElementById('testMarksBody');
+      if (!test) { body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">No unit test selected.</td></tr>'; return; }
+      const locked = (info.type === 'subject_teacher' && (test.subject !== info.subject || sec !== info.section)) || (info.type === 'class_teacher' && sec !== info.section);
+      body.innerHTML = appData.students.filter(s => s.section === sec).map(s => {
+        const val = Number((test.scores && test.scores[s.id]) ?? 0);
+        const pct = test.maxMarks > 0 ? Math.round((val / test.maxMarks) * 100) : 0;
+        return `<tr><td class="py-2.5 px-4 font-bold">${s.rollNo}</td><td class="py-2.5 px-4">${s.name}</td><td class="py-2.5 px-4 text-center"><input type="number" min="0" max="${test.maxMarks}" value="${val}" ${locked ? 'disabled' : ''} onchange="setTestScore('${test.id}','${s.id}',this.value)" class="w-20 text-center border rounded px-2 py-1 text-xs font-bold" /></td><td class="py-2.5 px-4 text-center">${test.maxMarks}</td><td class="py-2.5 px-4 text-center font-bold">${pct}%</td></tr>`;
+      }).join('');
+    }
+    function setTestScore(tid, sid, v) {
+      const t = appData.unitTests.find(x => x.id === tid);
+      if (!t) return;
+      t.scores = t.scores || {};
+      t.scores[sid] = Math.max(0, Math.min(t.maxMarks, Number(v) || 0));
+      renderUnitTestMarks();
+    }
+    function saveUnitTestMarks() { saveData(); showToast('Unit test marks saved.'); }
+    function openCreateTestModal() { document.getElementById('newTestDate').value = TODAY; const m = document.getElementById('createTestModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeCreateTestModal() { const m = document.getElementById('createTestModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function handleCreateTest(e) {
+      e.preventDefault();
+      const t = { id: 't' + Date.now(), name: document.getElementById('newTestName').value.trim(), section: document.getElementById('newTestSection').value, subject: document.getElementById('newTestSubject').value, maxMarks: Number(document.getElementById('newTestMaxMarks').value) || 25, date: document.getElementById('newTestDate').value || TODAY, scores: {} };
+      appData.unitTests.push(t); saveData(); closeCreateTestModal(); renderUnitTestsTab(); document.getElementById('testSelect').value = t.id; renderUnitTestMarks(); showToast('Test created.');
+    }
+
+    function renderDirectory() {
+      const sec = document.getElementById('dirClassSelect').value;
+      const list = sec === 'ALL' ? appData.students : appData.students.filter(s => s.section === sec);
+      document.getElementById('studentsGrid').innerHTML = list.map(s => `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="flex justify-between"><h4 class="font-bold text-sm">${s.name}</h4><span class="text-xs font-bold text-teal-700">${s.rollNo}</span></div><p class="text-xs text-slate-500 mt-1">${s.section} • ${s.phone}</p></div>`).join('');
+    }
+
+    function loadSampleParentReport(roll) { document.getElementById('parentRollInput').value = roll; searchParentRoll(); }
+    function searchParentRoll() {
+      const q = document.getElementById('parentRollInput').value.trim().toUpperCase();
+      const s = appData.students.find(x => x.rollNo.toUpperCase() === q);
+      parentSelectedId = s ? s.id : null;
+      if (!s) showToast('Student not found.');
+      renderParentPortal();
+    }
+    function setParentExamTab(exam) {
+      parentExamTab = exam;
+      document.querySelectorAll('.p-exam-btn').forEach(b => b.className = 'p-exam-btn px-3 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer');
+      document.getElementById(`pExam-${exam}`).className = 'p-exam-btn px-3 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white cursor-pointer';
+      renderParentPortal();
+    }
+    function renderParentDateStatus() {
+      const s = appData.students.find(x => x.id === parentSelectedId);
+      const d = document.getElementById('pCheckDateInput').value;
+      const el = document.getElementById('pDateStatusResult');
+      if (!s || !d) { el.textContent = '-'; return; }
+      const st = s.dailyAttendance && s.dailyAttendance[d];
+      el.textContent = st || 'Not Recorded';
+      el.className = `font-bold ${st === 'Present' ? 'text-emerald-700' : st === 'Absent' ? 'text-rose-600' : 'text-slate-500'}`;
+    }
+    function renderParentPortal() {
+      const s = appData.students.find(x => x.id === parentSelectedId);
+      document.getElementById('parentEmptyState').classList.toggle('hidden', !!s);
+      document.getElementById('parentDashboardContent').classList.toggle('hidden', !s);
+      document.getElementById('parentMarksCard').classList.toggle('hidden', !s);
+      if (!s) return;
+
+      document.getElementById('pStudentPhoto').textContent = s.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+      document.getElementById('pStudentClass').textContent = s.section;
+      document.getElementById('pStudentName').textContent = s.name;
+      document.getElementById('pStudentRoll').textContent = `Roll No: ${s.rollNo}`;
+      document.getElementById('pTodayStatus').textContent = (s.dailyAttendance && s.dailyAttendance[TODAY]) || 'Present';
+      document.getElementById('pAttPercentBadge').textContent = `${calcAttendance(s).pct}%`;
+      if (!document.getElementById('pCheckDateInput').value) document.getElementById('pCheckDateInput').value = TODAY;
+      renderParentDateStatus();
+
+      const em = (s.marks && s.marks[parentExamTab]) || {};
+      const maxM = (appData.examMaxMarks && appData.examMaxMarks[parentExamTab]) || {};
+      document.getElementById('parentMarksBody').innerHTML = SUBJECTS.map(subj => {
+        const m = Number(maxM[subj] ?? 100);
+        const sc = Math.min(m, Number(em[subj] ?? 0));
+        const pct = m > 0 ? Math.round((sc / m) * 100) : 0;
+        return `<tr><td class="py-3 px-4 font-semibold">${subj}</td><td class="py-3 px-4 text-center font-bold">${sc}</td><td class="py-3 px-4 text-center">${m}</td><td class="py-3 px-4 text-center font-bold text-teal-700">${pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B+' : pct >= 60 ? 'B' : pct >= 50 ? 'C+' : pct >= 40 ? 'C' : 'D'}</td></tr>`;
+      }).join('');
+
+      const ctx = document.getElementById('examComparisonChart').getContext('2d');
+      if (examChart) examChart.destroy();
+      examChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: SUBJECTS,
+          datasets: [
+            { label: 'Onam', data: SUBJECTS.map(k => Number(s.marks.Onam[k] ?? 0)), backgroundColor: '#0f766e', borderRadius: 6 },
+            { label: 'Christmas', data: SUBJECTS.map(k => Number(s.marks.Christmas[k] ?? 0)), backgroundColor: '#0d9488', borderRadius: 6 },
+            { label: 'Annual', data: SUBJECTS.map(k => Number(s.marks.Annual[k] ?? 0)), backgroundColor: '#14b8a6', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      });
+    }
+
+    function openAddStudentModal() {
+      const info = getRoleInfo();
+      document.getElementById('newSection').value = info.section || '11-A';
+      document.getElementById('newSection').disabled = info.type === 'class_teacher';
+      const m = document.getElementById('addStudentModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAddStudentModal() { const m = document.getElementById('addStudentModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const sec = document.getElementById('newSection').value;
+      const zeros = Object.fromEntries(SUBJECTS.map(k => [k, 0]));
+      appData.students.push({
+        id: 's' + Date.now(),
+        rollNo: document.getElementById('newRollNo').value.trim().toUpperCase(),
+        section: sec,
+        name: document.getElementById('newName').value.trim(),
+        secondLang: document.getElementById('newLang').value,
+        phone: document.getElementById('newPhone').value.trim(),
+        baseWorkingDays: 120, basePresentDays: 118,
+        dailyAttendance: { [TODAY]: 'Present' },
+        marks: { Onam: { ...zeros }, Christmas: { ...zeros }, Annual: { ...zeros } }
+      });
+      saveData(); closeAddStudentModal(); e.target.reset(); renderAll(); showToast('Student added.');
+    }
+
+    function renderAll() {
+      renderAttendanceTable();
+      renderMarksTable();
+      renderUnitTestsTab();
+      renderDirectory();
+      renderParentPortal();
+    }
+
+    window.onload = function () {
+      document.getElementById('attDateInput').value = TODAY;
+      const unlocked = getUnlockedRoles();
+      const lastRole = unlocked.length ? unlocked[unlocked.length - 1] : 'parent';
+      document.getElementById('roleSelect').value = lastRole;
+      applyRole(lastRole);
+    };
+  </script>
+</body>
+</html>
